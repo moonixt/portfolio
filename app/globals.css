@@ -34,6 +34,18 @@ html {
   color-scheme: dark;
 }
 
+html[data-redirecting] body {
+  visibility: hidden !important;
+}
+
+html:not([data-locale="en"]) [data-locale-slot="en"] {
+  display: none !important;
+}
+
+html[data-locale="en"] [data-locale-slot="pt"] {
+  display: none !important;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);

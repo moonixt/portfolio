@@ -1,5 +1,8 @@
 // Currículo em português. Fonte: Derek_Willian_Resume.pdf (repo CV-DEREK, out/2026).
 
+import type { Locale } from "@/lib/locale";
+import { certsEn, educationEn, introEn, jobsEn, languagesEn, skillsEn } from "@/lib/resume-en";
+
 export const intro =
   "Engenheiro de software pleno, com trajeto por redes, suporte técnico, operações e produto full stack. Hoje implemento harnesses de agentes e protocolos (ACP, A2A, MCP): runtimes isolados, mensagens como o usuário, revisão humana antes do envio e VMs de computer use. Entrego sistemas de logística em React, Angular, TypeScript e C#/.NET, com WhatsApp e IA de voz e texto em fluxos operacionais.";
 
@@ -133,7 +136,16 @@ export const education = {
 };
 
 export const languages = [
-  { name: "Português", level: "nativo" },
-  { name: "Inglês", level: "fluente" },
-  { name: "Espanhol", level: "intermediário" },
+  { name: "Português", level: "nativo", score: 100 },
+  { name: "Inglês", level: "fluente", score: 88 },
+  { name: "Espanhol", level: "intermediário", score: 55 },
 ];
+
+export const studyYears = { from: "2022", to: "2025" };
+
+export function resumeFor(locale: Locale) {
+  if (locale === "en") {
+    return { intro: introEn, jobs: jobsEn, skills: skillsEn, certs: certsEn, education: educationEn, languages: languagesEn };
+  }
+  return { intro, jobs, skills, certs, education, languages };
+}

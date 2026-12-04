@@ -7,9 +7,12 @@ import { LoopVideo } from "@/app/components/loop-video";
 import * as D from "@/app/components/project-demos";
 import { HScroll } from "@/app/components/h-scroll";
 import { Wrap } from "@/app/components/ui";
-import { projects, type Media, type Project, type ProjectId } from "@/lib/projects";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
+import { getProjects } from "@/lib/project-en";
+import { type Media, type Project, type ProjectId } from "@/lib/projects";
 
-const demos: Partial<Record<ProjectId, () => React.JSX.Element>> = {
+const demos: Partial<Record<ProjectId, (props: { locale: Locale }) => React.JSX.Element>> = {
   hermina: D.HerminaDemo,
   lynxky: D.LynxkyDemo,
   listenlens: D.ListenLensDemo,
@@ -26,27 +29,29 @@ type Open = { p: Project; el: HTMLElement };
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const DUR = 640;
 
-export function WorkSection() {
+export function WorkSection({ locale }: { locale: Locale }) {
+  const projects = getProjects(locale);
+  const t = messages[locale].work;
   const [open, setOpen] = useState<Open | null>(null);
   return (
     <section id="projetos" className="scroll-mt-20 pt-14">
       <Wrap>
         <div className="relative border-t border-white/8 pt-4">
           <span className="absolute -top-px left-0 h-px w-3 bg-ink" aria-hidden />
-          <p className="text-[12px] text-muted">Projetos</p>
+          <p className="text-[12px] text-muted">{t.label}</p>
         </div>
       </Wrap>
       <HScroll>
         {projects.map((p, i) => (
-          <Card key={p.id} p={p} index={i} hidden={open?.p.id === p.id} onOpen={(el) => setOpen({ p, el })} />
+          <Card key={p.id} p={p} index={i} locale={locale} hidden={open?.p.id === p.id} onOpen={(el) => setOpen({ p, el })} />
         ))}
       </HScroll>
-      {open && <Detail key={open.p.id} p={open.p} cardEl={open.el} onClosed={() => setOpen(null)} />}
+      {open && <Detail key={open.p.id} p={open.p} locale={locale} cardEl={open.el} onClosed={() => setOpen(null)} />}
     </section>
   );
 }
 
-function Card({ p, index, hidden, onOpen }: { p: Project; index: number; hidden: boolean; onOpen: (el: HTMLElement) => void }) {
+function Card({ p, index, locale, hidden, onOpen }: { p: Project; index: number; locale: Locale; hidden: boolean; onOpen: (el: HTMLElement) => void }) {
   const ref = useRef<HTMLElement>(null);
   // Entrada ao rolar: o card começa invisível e sobe com fade quando entra na tela
   useLayoutEffect(() => {
@@ -81,7 +86,7 @@ function Card({ p, index, hidden, onOpen }: { p: Project; index: number; hidden:
       ref={ref}
       role="button"
       tabIndex={0}
-      aria-label={`Abrir ${p.name}`}
+      aria-label={messages[locale].work.open(p.name)}
       onClick={(e) => onOpen(e.currentTarget)}
       onKeyDown={(e) => {
         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
@@ -94,12 +99,12 @@ function Card({ p, index, hidden, onOpen }: { p: Project; index: number; hidden:
         p.wide ? "md:col-span-2 lg:w-[720px]" : "lg:w-[360px]"
       }`}
     >
-      <CardFace p={p} wide={!!p.wide} />
+      <CardFace p={p} wide={!!p.wide} locale={locale} />
     </article>
   );
 }
 
-function CardFace({ p, wide, detail = false }: { p: Project; wide: boolean; detail?: boolean }) {
+function CardFace({ p, wide, locale, detail = false }: { p: Project; wide: boolean; locale: Locale; detail?: boolean }) {
   const Demo = demos[p.id];
   // na faixa, o card largo com mídia vira duas colunas: texto à esquerda, mídia inteira à direita
   const split = !detail && wide && !!p.media;
@@ -125,7 +130,7 @@ function CardFace({ p, wide, detail = false }: { p: Project; wide: boolean; deta
           split ? "lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:self-center lg:pt-0" : ""
         }`}
       >
-        {p.media ? <MediaView m={p.media} name={p.name} wide={wide} detail={detail} /> : Demo ? <Demo /> : null}
+        {p.media ? <MediaView m={p.media} name={p.name} wide={wide} detail={detail} locale={locale} /> : Demo ? <Demo locale={locale} /> : null}
       </div>
       {/* link direto no card */}
       {p.href ? (
@@ -152,10 +157,10 @@ function CardFace({ p, wide, detail = false }: { p: Project; wide: boolean; deta
 }
 
 // Página de detalhe: o card cresce até o topo da tela (movimento compartilhado) e o texto aparece embaixo
-function Detail({ p, cardEl, onClosed }: { p: Project; cardEl: HTMLElement; onClosed: () => void }) {
+function Detail({ p, locale, cardEl, onClosed }: { p: Project; locale: Locale; cardEl: HTMLElement; onClosed: () => void }) {
   return (
-    <DetailShell name={p.name} accent={p.accent} back="Voltar aos projetos" cardEl={cardEl} onClosed={onClosed} face={<CardFace p={p} wide detail />}>
-      <ProjectBody p={p} />
+    <DetailShell name={p.name} accent={p.accent} back={messages[locale].work.back} cardEl={cardEl} onClosed={onClosed} face={<CardFace p={p} wide locale={locale} detail />}>
+      <ProjectBody p={p} locale={locale} />
     </DetailShell>
   );
 }
@@ -336,7 +341,8 @@ export function DetailShell({
   );
 }
 
-function ProjectBody({ p }: { p: Project }) {
+function ProjectBody({ p, locale }: { p: Project; locale: Locale }) {
+  const t = messages[locale].work;
   return (
     <>
 
@@ -358,7 +364,7 @@ function ProjectBody({ p }: { p: Project }) {
           <div className="space-y-6">
             {p.tags && (
               <div>
-                <p className="text-[12px] text-muted">Destaques</p>
+                <p className="text-[12px] text-muted">{t.highlights}</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {p.tags.map((t) => (
                     <li key={t} className="rounded-full border border-white/12 px-3 py-1 text-[12px] text-ink/85">
@@ -370,7 +376,7 @@ function ProjectBody({ p }: { p: Project }) {
             )}
             {p.links && (
               <div>
-                <p className="text-[12px] text-muted">Repositórios</p>
+                <p className="text-[12px] text-muted">{t.repos}</p>
                 <ul className="mt-3 space-y-2">
                   {p.links.map((l) => (
                     <li key={l.href}>
@@ -383,7 +389,7 @@ function ProjectBody({ p }: { p: Project }) {
               </div>
             )}
             <div>
-              <p className="text-[12px] text-muted">Link</p>
+              <p className="text-[12px] text-muted">{t.link}</p>
               {p.href ? (
                 <a
                   href={p.href}
@@ -391,10 +397,10 @@ function ProjectBody({ p }: { p: Project }) {
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-bg transition-opacity hover:opacity-85"
                 >
-                  Abrir projeto <span aria-hidden>↗</span>
+                  {t.openProject} <span aria-hidden>↗</span>
                 </a>
               ) : (
-                <p className="mt-3 text-[14px] text-ink/70">{p.note ?? "Sem link público."}</p>
+                <p className="mt-3 text-[14px] text-ink/70">{p.note ?? t.noPublicLink}</p>
               )}
             </div>
           </div>
@@ -412,7 +418,7 @@ function ProjectBody({ p }: { p: Project }) {
           )}
           {p.gallery && (
             <div className="md:col-span-2">
-              <p className="text-[12px] text-muted">Pitch</p>
+              <p className="text-[12px] text-muted">{t.pitch}</p>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                 {p.gallery.slides.map((g) => (
                   <li key={g.src} className="overflow-hidden rounded-2xl border border-white/10 bg-bg">
@@ -420,11 +426,11 @@ function ProjectBody({ p }: { p: Project }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-10 text-[12px] text-muted">Wireframe do app</p>
+              <p className="mt-10 text-[12px] text-muted">{t.wireframe}</p>
               <ul className="mt-3 flex gap-3 overflow-x-auto pb-3">
                 {p.gallery.screens.map((src, i) => (
                   <li key={src} className="w-[170px] flex-none overflow-hidden rounded-2xl border border-white/10 bg-bg">
-                    <Image src={src} alt={`Tela ${i + 1} do wireframe`} width={262} height={564} className="block w-full" />
+                    <Image src={src} alt={t.wireframeAlt(i + 1)} width={262} height={564} className="block w-full" />
                   </li>
                 ))}
               </ul>
@@ -435,7 +441,7 @@ function ProjectBody({ p }: { p: Project }) {
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-[13px] font-medium transition-colors hover:bg-white/8"
                 >
-                  Abrir protótipo no Figma <span aria-hidden>↗</span>
+                  {t.figma} <span aria-hidden>↗</span>
                 </a>
               )}
             </div>
@@ -444,7 +450,7 @@ function ProjectBody({ p }: { p: Project }) {
   );
 }
 
-function MediaView({ m, name, wide, detail }: { m: Media; name: string; wide: boolean; detail: boolean }) {
+function MediaView({ m, name, wide, detail, locale }: { m: Media; name: string; wide: boolean; detail: boolean; locale: Locale }) {
   const frame = "overflow-hidden rounded-xl border border-white/10 bg-bg shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]";
   if (m.kind === "covers") {
     return (
@@ -491,7 +497,7 @@ function MediaView({ m, name, wide, detail }: { m: Media; name: string; wide: bo
     <div className={frame}>
       <Image
         src={m.src}
-        alt={`Tela de ${name}`}
+        alt={messages[locale].work.screenAlt(name)}
         width={m.w}
         height={m.h}
         sizes={detail ? "(min-width: 1100px) 1052px, 100vw" : wide ? "(min-width: 1024px) 700px, 100vw" : "(min-width: 1024px) 350px, 100vw"}

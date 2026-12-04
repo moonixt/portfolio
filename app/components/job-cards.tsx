@@ -4,37 +4,45 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
 import { HScroll } from "@/app/components/h-scroll";
 import { DetailShell } from "@/app/components/work-section";
-import { jobs, type Job } from "@/lib/resume";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
+import { resumeFor, type Job } from "@/lib/resume";
 
 const ART = [
-  { src: "/media/art/turner.webp", title: "Rain, Steam and Speed", artist: "Turner", year: "1844" },
-  { src: "/media/art/monet.webp", title: "La Gare Saint-Lazare", artist: "Monet", year: "1877" },
-  { src: "/media/art/bedroom.webp", title: "Bedroom in Arles", artist: "Van Gogh", year: "1888" },
-  { src: "/media/art/wanderer.webp", title: "Wanderer above the Sea of Fog", artist: "Friedrich", year: "1818" },
-  { src: "/media/art/balance.webp", title: "Woman Holding a Balance", artist: "Vermeer", year: "c. 1664" },
-  { src: "/media/art/letter.webp", title: "Girl Reading a Letter at an Open Window", artist: "Vermeer", year: "c. 1659" },
-  { src: "/media/art/starry.webp", title: "Starry Night over the Rhône", artist: "Van Gogh", year: "1888" },
+  { src: "/media/art/turner.webp", pt: "Chuva, Vapor e Velocidade", en: "Rain, Steam and Speed", artist: "Turner", year: "1844" },
+  { src: "/media/art/monet.webp", pt: "A estação Saint-Lazare", en: "La Gare Saint-Lazare", artist: "Monet", year: "1877" },
+  { src: "/media/art/bedroom.webp", pt: "O quarto em Arles", en: "Bedroom in Arles", artist: "Van Gogh", year: "1888" },
+  { src: "/media/art/wanderer.webp", pt: "O caminhante sobre o mar de névoa", en: "Wanderer above the Sea of Fog", artist: "Friedrich", year: "1818" },
+  { src: "/media/art/balance.webp", pt: "Mulher com uma balança", en: "Woman Holding a Balance", artist: "Vermeer", year: "c. 1664" },
+  { src: "/media/art/letter.webp", pt: "Moça lendo uma carta à janela", en: "Girl Reading a Letter at an Open Window", artist: "Vermeer", year: "c. 1659" },
+  { src: "/media/art/starry.webp", pt: "Noite estrelada sobre o Ródano", en: "Starry Night over the Rhône", artist: "Van Gogh", year: "1888" },
 ];
+
+function artTitle(i: number, locale: Locale) {
+  const a = ART[i];
+  return locale === "en" ? a.en : a.pt;
+}
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 
 type Open = { i: number; el: HTMLElement };
 
-export function JobCards({ top }: { top: React.ReactNode }) {
+export function JobCards({ top, locale }: { top: React.ReactNode; locale: Locale }) {
+  const jobs = resumeFor(locale).jobs;
   const [open, setOpen] = useState<Open | null>(null);
   return (
     <>
       <HScroll rows={1} top={top}>
         {jobs.map((j, i) => (
-          <JobCard key={`${j.company}-${j.period}`} j={j} i={i} hidden={open?.i === i} onOpen={(el) => setOpen({ i, el })} />
+          <JobCard key={`${j.company}-${j.period}`} j={j} i={i} locale={locale} hidden={open?.i === i} onOpen={(el) => setOpen({ i, el })} />
         ))}
       </HScroll>
-      {open && <JobDetail key={open.i} j={jobs[open.i]} i={open.i} cardEl={open.el} onClosed={() => setOpen(null)} />}
+      {open && <JobDetail key={open.i} j={jobs[open.i]} i={open.i} locale={locale} cardEl={open.el} onClosed={() => setOpen(null)} />}
     </>
   );
 }
 
-function JobCard({ j, i, hidden, onOpen }: { j: Job; i: number; hidden: boolean; onOpen: (el: HTMLElement) => void }) {
+function JobCard({ j, i, locale, hidden, onOpen }: { j: Job; i: number; locale: Locale; hidden: boolean; onOpen: (el: HTMLElement) => void }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -66,7 +74,7 @@ function JobCard({ j, i, hidden, onOpen }: { j: Job; i: number; hidden: boolean;
       ref={ref}
       role="button"
       tabIndex={0}
-      aria-label={`Abrir ${j.role}, ${j.company}`}
+      aria-label={messages[locale].job.open(j.role, j.company)}
       onClick={(e) => onOpen(e.currentTarget)}
       onKeyDown={(e) => {
         if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
@@ -77,19 +85,21 @@ function JobCard({ j, i, hidden, onOpen }: { j: Job; i: number; hidden: boolean;
       style={{ "--c": j.accent, visibility: hidden ? "hidden" : undefined } as React.CSSProperties}
       className="group relative flex min-h-[320px] cursor-pointer flex-col overflow-hidden rounded-[28px] bg-surface transition-colors hover:bg-[#1c1b19] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 lg:h-[min(420px,calc(100vh-26.5rem))] lg:min-h-[340px] lg:w-[380px] lg:flex-none"
     >
-      <JobFace j={j} i={i} />
+      <JobFace j={j} i={i} locale={locale} />
     </article>
   );
 }
 
 // Cara do card: pintura, período, cargo e empresa. Serve para o card e para o topo do detalhe.
-function JobFace({ j, i, detail = false }: { j: Job; i: number; detail?: boolean }) {
+function JobFace({ j, i, locale, detail = false }: { j: Job; i: number; locale: Locale; detail?: boolean }) {
   const a = ART[i];
+  const title = artTitle(i, locale);
+  const current = messages[locale].job.current;
   return (
     <div className="relative flex h-full flex-col">
       <div className={`relative flex-none overflow-hidden ${detail ? "h-[260px] md:h-[340px]" : "h-[170px]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.src} alt={`${a.title}, ${a.artist}`} loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img src={a.src} alt={`${title}, ${a.artist}`} loading="lazy" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute inset-x-6 top-5 flex items-start justify-between gap-4">
           <span className="flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10px] leading-4 font-semibold tracking-[0.08em] text-ink backdrop-blur-md">
             <span className="relative h-1.5 w-1.5 flex-none rounded-full" style={{ background: j.accent }}>
@@ -99,7 +109,7 @@ function JobFace({ j, i, detail = false }: { j: Job; i: number; detail?: boolean
           </span>
           {j.current && (
             <span className="rounded-full border bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] backdrop-blur-md" style={{ borderColor: `${j.accent}88`, color: j.accent }}>
-              ATUAL
+              {current}
             </span>
           )}
         </div>
@@ -118,18 +128,20 @@ function JobFace({ j, i, detail = false }: { j: Job; i: number; detail?: boolean
   );
 }
 
-function JobDetail({ j, i, cardEl, onClosed }: { j: Job; i: number; cardEl: HTMLElement; onClosed: () => void }) {
+function JobDetail({ j, i, locale, cardEl, onClosed }: { j: Job; i: number; locale: Locale; cardEl: HTMLElement; onClosed: () => void }) {
   const a = ART[i];
+  const t = messages[locale].job;
+  const title = artTitle(i, locale);
   return (
     <DetailShell
       name={`${j.role}, ${j.company}`}
       accent={j.accent}
-      back="Voltar ao currículo"
+      back={t.back}
       cardEl={cardEl}
       onClosed={onClosed}
       face={
         <div className="-m-6 md:-m-8">
-          <JobFace j={j} i={i} detail />
+          <JobFace j={j} i={i} locale={locale} detail />
         </div>
       }
     >
@@ -141,7 +153,7 @@ function JobDetail({ j, i, cardEl, onClosed }: { j: Job; i: number; cardEl: HTML
           {j.note ? `. ${j.note}.` : ""}
         </p>
         <div className="mt-10 max-w-[62ch]">
-          <h3 className="text-[20px] font-medium tracking-[-0.02em]">O que fiz</h3>
+          <h3 className="text-[20px] font-medium tracking-[-0.02em]">{t.did}</h3>
           {j.bullets.map((b) => (
             <p key={b} className="mt-3 text-[16px] leading-[1.7] text-ink/75">
               {b}.
@@ -151,21 +163,21 @@ function JobDetail({ j, i, cardEl, onClosed }: { j: Job; i: number; cardEl: HTML
       </div>
       <div className="space-y-6">
         <div>
-          <p className="text-[12px] text-muted">Empresa</p>
+          <p className="text-[12px] text-muted">{t.company}</p>
           <p className="mt-3 text-[14px] text-ink/85">{j.company}</p>
         </div>
         <div>
-          <p className="text-[12px] text-muted">Local</p>
+          <p className="text-[12px] text-muted">{t.location}</p>
           <p className="mt-3 text-[14px] text-ink/85">{j.place}</p>
         </div>
         <div>
-          <p className="text-[12px] text-muted">Período</p>
+          <p className="text-[12px] text-muted">{t.period}</p>
           <p className="mt-3 text-[14px] text-ink/85">{j.period}</p>
         </div>
         <div>
-          <p className="text-[12px] text-muted">Pintura</p>
+          <p className="text-[12px] text-muted">{t.painting}</p>
           <p className="mt-3 text-[14px] text-ink/70">
-            {a.title}, {a.artist}, {a.year}. Domínio público.
+            {title}, {a.artist}, {a.year}. {t.publicDomain}
           </p>
         </div>
       </div>

@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
 import { profile } from "@/lib/work";
 
-const links = [
-  { href: "#projetos", label: "Projetos" },
-  { href: "#curriculo", label: "Currículo" },
-  { href: "#artigos", label: "Artigos" },
-  { href: "#contato", label: "Contato" },
-];
+const hrefs = ["#projetos", "#curriculo", "#artigos", "#contato"] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ locale }: { locale: Locale }) {
+  const t = messages[locale];
+  const links = [
+    { href: hrefs[0], label: t.nav.projects },
+    { href: hrefs[1], label: t.nav.resume },
+    { href: hrefs[2], label: t.nav.articles },
+    { href: hrefs[3], label: t.nav.contact },
+  ];
   const [open, setOpen] = useState(false);
   return (
     <header className={`fixed inset-x-0 top-0 z-50 ${open ? "bg-bg" : "glass-header"}`}>
@@ -30,13 +34,13 @@ export function SiteHeader() {
             href={`mailto:${profile.email}`}
             className="inline-flex h-8 items-center rounded-full border border-white/15 px-3.5 text-[13px] font-medium hover:border-white/35"
           >
-            Fale comigo
+            {t.header.cta}
           </a>
           <button
             type="button"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 md:hidden"
             aria-expanded={open}
-            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-label={open ? t.header.closeMenu : t.header.openMenu}
             onClick={() => setOpen((v) => !v)}
           >
             <span className="flex w-3.5 flex-col gap-1">
