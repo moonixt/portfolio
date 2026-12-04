@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import type React from "react";
 import { siClaudecode, siCursor, siDeepseek } from "simple-icons";
 import { Wrap } from "@/app/components/ui";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
 
 type Tool = {
   name: string;
@@ -24,7 +26,8 @@ const TOOLS: Tool[] = [
   { name: "DeepSeek", x: 34, y: 86, size: 72, logo: { path: siDeepseek.path, color: `#${siDeepseek.hex}` }, float: [7, -6, 9, 0.3] },
 ];
 
-export function ToolsSection() {
+export function ToolsSection({ locale }: { locale: Locale }) {
+  const t = messages[locale].tools;
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = stage.current;
@@ -51,16 +54,16 @@ export function ToolsSection() {
       <Wrap>
         <div className="relative border-t border-white/8 pt-4">
           <span className="absolute -top-px left-0 h-px w-3 bg-ink" aria-hidden />
-          <p className="text-[12px] text-muted">Ferramentas</p>
+          <p className="text-[12px] text-muted">{t.label}</p>
         </div>
         <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_460px] lg:gap-16">
           <div>
-            <h2 className="max-w-[14ch] text-[2.4rem] leading-[1.04] font-medium tracking-[-0.035em] sm:text-[3.4rem]">Construo com agentes de IA.</h2>
+            <h2 className="max-w-[14ch] text-[2.4rem] leading-[1.04] font-medium tracking-[-0.035em] sm:text-[3.4rem]">{t.headline}</h2>
             <p className="mt-6 max-w-[40ch] text-[18px] leading-[1.6] text-muted">
-              Cursor, Grok Bot, OpenBot, Claude Code, Codex e DeepSeek: os agentes e editores que uso para construir meus projetos.
+              {t.body}
             </p>
           </div>
-          <div ref={stage} className="group/t relative mx-auto h-[380px] w-full max-w-[460px]" role="list" aria-label="Ferramentas que uso">
+          <div ref={stage} className="group/t relative mx-auto h-[380px] w-full max-w-[460px]" role="list" aria-label={t.aria}>
             {/* detalhes soltos, como na referência */}
             <span aria-hidden className="absolute top-[12%] left-[26%] h-2.5 w-2.5 rounded-full bg-[#e5338a]" />
             <span aria-hidden className="absolute top-[9%] left-[29%] h-1 w-1 rounded-full bg-[#e5338a]" />
@@ -71,7 +74,7 @@ export function ToolsSection() {
               aria-hidden
               className="absolute top-[3%] right-[-2%] origin-bottom-left scale-75 rounded-full bg-[#1677ff] px-3.5 py-1.5 text-[12px] whitespace-nowrap text-white opacity-0 transition-all delay-[900ms] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[in]/t:scale-100 group-data-[in]/t:opacity-100"
             >
-              Revisa esse PR?
+              {t.bubble}
             </div>
             {TOOLS.map((t, i) => (
               <div

@@ -1,7 +1,10 @@
 import { Pill, Wrap } from "@/app/components/ui";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
 import { profile } from "@/lib/work";
 
-export function Contact() {
+export function Contact({ locale }: { locale: Locale }) {
+  const t = messages[locale].contact;
   return (
     <footer id="contato" className="scroll-mt-20 pt-24 pb-10">
       <Wrap>
@@ -10,11 +13,11 @@ export function Contact() {
           <div>
             <p className="text-[15px] font-semibold tracking-tight">Derek Willian</p>
             <p className="mt-3 text-[13px] leading-5 text-muted">
-              Desenvolvedor full stack em {profile.city}.
+              {t.line(profile.city)}
             </p>
             <div className="mt-5 flex gap-2">
               <Pill href={`mailto:${profile.email}`} solid>
-                Fale comigo
+                {t.cta}
               </Pill>
               <Pill href={profile.linkedin}>LinkedIn</Pill>
             </div>

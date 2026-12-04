@@ -2,8 +2,10 @@ import type React from "react";
 import { JobCards } from "@/app/components/job-cards";
 import { StackPanels } from "@/app/components/stack-panels";
 import { Wrap } from "@/app/components/ui";
+import type { Locale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
+import { resumeFor, studyYears } from "@/lib/resume";
 import { readable, techIcons } from "@/lib/tech-icons";
-import { certs, education, intro, languages, skills } from "@/lib/resume";
 
 // Ícones próprios (traço simples), um por tipo de trabalho. Não são logos das empresas.
 function Label({ children }: { children: string }) {
@@ -19,10 +21,11 @@ function Label({ children }: { children: string }) {
 const RV = "translate-y-5 opacity-0 transition-all duration-700 ease-out group-data-[in]/p:translate-y-0 group-data-[in]/p:opacity-100";
 const PALETTE = ["#00c972", "#60a5fa", "#f472b6", "#fb923c", "#a78bfa", "#38bdf8", "#facc15"];
 const PROVIDER: Record<string, string> = { "Red Hat": "#ee3b3b", "AWS Academy": "#ff9900" };
-const LEVEL: Record<string, number> = { nativo: 100, fluente: 88, intermediário: 55 };
 
-function FormacaoPanel() {
-  const [from, to] = education.period.replace(" · concluído", "").split(" — ").map((x) => x.split("/")[1]);
+function FormacaoPanel({ locale }: { locale: Locale }) {
+  const { education } = resumeFor(locale);
+  const { from, to } = studyYears;
+  const completed = messages[locale].resume.completed;
   return (
     <div className="grid h-full grid-cols-1">
       <div className="flex min-w-0 flex-col justify-between gap-6">
@@ -36,7 +39,7 @@ function FormacaoPanel() {
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
               <div className="h-full w-0 rounded-full bg-[#a78bfa] transition-[width] delay-500 duration-[1600ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[in]/p:w-full" />
             </div>
-            <span className="rounded-full border border-[#a78bfa66] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#a78bfa]">CONCLUÍDO</span>
+            <span className="rounded-full border border-[#a78bfa66] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#a78bfa]">{completed}</span>
           </div>
         </div>
         <div className={RV} style={{ transitionDelay: "320ms" }}>
@@ -62,7 +65,8 @@ function TechMark({ name }: { name: string }) {
   );
 }
 
-function StackGrid() {
+function StackGrid({ locale }: { locale: Locale }) {
+  const { skills } = resumeFor(locale);
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:h-full lg:grid-cols-4 lg:grid-rows-2">
       {skills.map((g, i) => {
@@ -93,7 +97,9 @@ function StackGrid() {
   );
 }
 
-function CertsPanel() {
+function CertsPanel({ locale }: { locale: Locale }) {
+  const { certs, languages } = resumeFor(locale);
+  const heading = messages[locale].resume.languages;
   return (
     <div className="flex h-full flex-col gap-6">
       <ul className="grid gap-3 md:grid-cols-3">
@@ -116,7 +122,7 @@ function CertsPanel() {
         })}
       </ul>
       <div className={`${RV} mt-auto`} style={{ transitionDelay: "560ms" }}>
-        <p className="text-[12px] font-semibold tracking-[0.08em] text-muted">IDIOMAS</p>
+        <p className="text-[12px] font-semibold tracking-[0.08em] text-muted">{heading}</p>
         <ul className="mt-3 grid gap-4 md:grid-cols-3">
           {languages.map((l, i) => (
             <li key={l.name}>
@@ -127,7 +133,7 @@ function CertsPanel() {
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <div
                   className="h-full w-0 rounded-full bg-[#f472b6] transition-[width] duration-[1400ms] ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[in]/p:w-[var(--w)]"
-                  style={{ "--w": `${LEVEL[l.level] ?? 50}%`, transitionDelay: `${700 + i * 150}ms` } as React.CSSProperties}
+                  style={{ "--w": `${l.score}%`, transitionDelay: `${700 + i * 150}ms` } as React.CSSProperties}
                 />
               </div>
             </li>
@@ -138,16 +144,19 @@ function CertsPanel() {
   );
 }
 
-export function Resume() {
+export function Resume({ locale }: { locale: Locale }) {
+  const copy = resumeFor(locale);
+  const t = messages[locale].resume;
   return (
     <section id="curriculo" className="scroll-mt-20 pt-20 pb-6">
       {/* cargos: carrossel horizontal de cards, igual ao dos projetos */}
       <JobCards
+        locale={locale}
         top={<Wrap className="w-full lg:mb-8">
-            <Label>Currículo</Label>
+            <Label>{t.label}</Label>
             <div className="mt-8 mb-10 grid gap-6 lg:mb-0 lg:grid-cols-[1fr_560px] lg:gap-14">
-              <h2 className="display text-[2.4rem] sm:text-[3.4rem]">Da fibra óptica aos agentes de IA.</h2>
-              <p className="text-[18px] leading-[1.6] text-ink/70 lg:pt-2 lg:text-[19px]">{intro}</p>
+              <h2 className="display text-[2.4rem] sm:text-[3.4rem]">{t.headline}</h2>
+              <p className="text-[18px] leading-[1.6] text-ink/70 lg:pt-2 lg:text-[19px]">{copy.intro}</p>
             </div>
           </Wrap>
         }
@@ -156,9 +165,9 @@ export function Resume() {
       <div className="pt-16 lg:pt-24">
         <StackPanels
           panels={[
-            { id: "formacao", icon: "stripes", kicker: "FORMAÇÃO", accent: "#a78bfa", title: "Bacharel em Sistemas de Informação", children: <FormacaoPanel /> },
-            { id: "stack", icon: "grid", kicker: "STACK", accent: "#60a5fa", title: "Do front ao back, dos agentes aos jogos", children: <StackGrid /> },
-            { id: "certificacoes", icon: "rings", kicker: "CERTIFICAÇÕES E IDIOMAS", accent: "#f472b6", title: "Cloud, Linux e três idiomas", children: <CertsPanel /> },
+            { id: "formacao", icon: "stripes", kicker: t.panels.education.kicker, accent: "#a78bfa", title: t.panels.education.title, children: <FormacaoPanel locale={locale} /> },
+            { id: "stack", icon: "grid", kicker: t.panels.stack.kicker, accent: "#60a5fa", title: t.panels.stack.title, children: <StackGrid locale={locale} /> },
+            { id: "certificacoes", icon: "rings", kicker: t.panels.certs.kicker, accent: "#f472b6", title: t.panels.certs.title, children: <CertsPanel locale={locale} /> },
           ]}
         />
       </div>

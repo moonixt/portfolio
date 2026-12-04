@@ -4,11 +4,15 @@ import { useEffect, useRef } from "react";
 import type React from "react";
 import { siSubstack } from "simple-icons";
 import { Wrap } from "@/app/components/ui";
-import { articles, type Article } from "@/lib/articles";
+import { getArticles, type Article } from "@/lib/articles";
+import type { Locale } from "@/lib/locale";
+import { intlLocale } from "@/lib/locale";
+import { messages } from "@/lib/messages";
 
-const fmt = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });
-
-export function ArticlesSection() {
+export function ArticlesSection({ locale }: { locale: Locale }) {
+  const t = messages[locale].articles;
+  const articles = getArticles(locale);
+  const fmt = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", year: "numeric" });
   const root = useRef<HTMLUListElement>(null);
   // cada artigo sobe e aparece quando entra na tela
   useEffect(() => {
@@ -35,11 +39,11 @@ export function ArticlesSection() {
       <Wrap>
         <div className="relative border-t border-white/8 pt-4">
           <span className="absolute -top-px left-0 h-px w-3 bg-ink" aria-hidden />
-          <p className="text-[12px] text-muted">Artigos</p>
+          <p className="text-[12px] text-muted">{t.label}</p>
         </div>
         <div className="mt-8 mb-10 grid gap-6 lg:grid-cols-[1fr_460px] lg:gap-14">
-          <h2 className="display text-[2.4rem] sm:text-[3.4rem]">O que escrevo sobre agentes.</h2>
-          <p className="text-[18px] leading-[1.6] text-ink/70 lg:pt-2">Textos sobre agentes de IA e engenharia de software, no Substack e na wiki do Panika Tech Research.</p>
+          <h2 className="display text-[2.4rem] sm:text-[3.4rem]">{t.headline}</h2>
+          <p className="text-[18px] leading-[1.6] text-ink/70 lg:pt-2">{t.sub}</p>
         </div>
         <ul ref={root} className="space-y-4">
           {articles.map((a, i) => (
@@ -48,7 +52,7 @@ export function ArticlesSection() {
               style={{ transitionDelay: `${i * 90}ms` }}
               className="translate-y-8 opacity-0 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] data-[in]:translate-y-0 data-[in]:opacity-100"
             >
-              <Row a={a} />
+              <Row a={a} locale={locale} fmt={fmt} />
             </li>
           ))}
         </ul>
@@ -57,7 +61,8 @@ export function ArticlesSection() {
   );
 }
 
-function Row({ a }: { a: Article }) {
+function Row({ a, locale, fmt }: { a: Article; locale: Locale; fmt: Intl.DateTimeFormat }) {
+  const t = messages[locale].articles;
   return (
     <a
       href={a.href}
@@ -90,7 +95,7 @@ function Row({ a }: { a: Article }) {
             {a.source.toUpperCase()}
           </span>
           <span>{fmt.format(new Date(a.date + "T00:00:00"))}</span>
-          <span>{a.read} de leitura</span>
+          <span>{t.read(a.read)}</span>
           <span className="rounded-full border border-white/15 px-2 py-px text-[10px] font-semibold tracking-[0.08em]">{a.lang}</span>
         </p>
         <h3 className="mt-3 text-[24px] leading-[1.15] font-medium tracking-[-0.025em] md:text-[30px]">{a.title}</h3>
@@ -103,7 +108,7 @@ function Row({ a }: { a: Article }) {
           ))}
         </ul>
         <p className="mt-auto flex items-center gap-2 pt-5 text-[13px] font-medium text-ink/90">
-          Ler o artigo <span aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+          {t.cta} <span aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
         </p>
       </div>
     </a>

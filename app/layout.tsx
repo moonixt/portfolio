@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { KeepLocale } from "@/app/components/keep-locale";
+import { localeCss, localeScript } from "@/lib/locale";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Derek Willian — Full stack e infraestrutura de agentes",
-  description:
-    "Portfólio de Derek Willian, engenheiro de software full stack em São Paulo: React, Next.js, FastAPI, C#/.NET e infraestrutura de agentes de IA. Hermina Cloud, Hermina, Deimos e Nova.",
+  metadataBase: new URL("https://derekw.artificialmanufactory.com"),
+  title: "Derek Willian",
+  description: "Derek Willian",
 };
 
 export const viewport: Viewport = {
@@ -26,9 +28,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-bg text-ink">{children}</body>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: localeCss }} />
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
+      </head>
+      <body className="min-h-full bg-bg text-ink">
+        <KeepLocale />
+        {children}
+      </body>
     </html>
   );
 }
