@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #131211;
+  --surface: #181716;
+  --raised: #201f1d;
+  --ink: #fcfcfc;
+  --muted: #9e9e9e;
+  --accent: #1084fe;
+  --success: #00c972;
+  --white: #ffffff;
+  --line: rgba(255, 255, 255, 0.08);
+  --glass: rgba(19, 18, 17, 0.92);
+  --paper: #f3efe6;
+  --ink-red: #9d342c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-paper: var(--paper);
+  --color-ink-red: var(--ink-red);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.glass-header {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.msg-land {
+  animation: land 0.55s ease 0.35s both;
+}
+
+.typewrite {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: type 2.2s steps(16) 0.45s forwards;
+}
+
+.caret {
+  animation: caret 1.05s steps(1) infinite;
+}
+
+/* letra da Nova: cada palavra acende quando é "cantada" */
+.lyric-word {
+  color: rgba(255, 255, 255, 0.32);
+  animation: sing 0.25s ease forwards;
+}
+
+/* "respondendo…" no palco */
+.dot {
+  animation: dot 1s ease-in-out infinite;
+}
+
+/* foco visível por teclado */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+@keyframes sing {
+  to {
+    color: var(--ink);
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes type {
+  to {
+    width: 16ch;
+  }
+}
+
+@keyframes caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(var(--fx, 0px), var(--fy, -10px));
+  }
+}
+
+.float {
+  animation: float var(--fd, 7s) ease-in-out var(--fl, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .msg-land,
+  .typewrite,
+  .caret,
+  .lyric-word,
+  .dot {
+    animation-duration: 0s;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1;
+  }
+
+  .msg-land {
+    opacity: 1;
+    transform: none;
+  }
+
+  .typewrite {
+    width: auto;
+  }
+
+  .caret {
+    opacity: 1;
+  }
+}
+
+/* arrastando o carrossel de projetos */
+[data-dragging],
+[data-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
