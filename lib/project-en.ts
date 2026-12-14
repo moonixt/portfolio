@@ -38,7 +38,7 @@ const en: Record<ProjectId, Copy> = {
       },
       {
         h: "Many ways to use it",
-        p: "You can manage the agents through a REST API, a command line, a terminal UI in Textual, a Next.js web UI with Electron, and a native Android app in Kotlin with Compose. The videos on the card show the Android app. There is also a SQLite task queue, per-agent scheduled tasks, and forwarders that bring email, Instagram, X, and YouTube into the agent's feed.",
+        p: "You can manage the agents through a REST API, a command line, a terminal UI in Textual, a Next.js web UI with Electron, and a native Android app in Kotlin with Compose. The card demo is the same one on the landing page: the workspace with the team of bots. There is also a SQLite task queue, per-agent scheduled tasks, and forwarders that bring email, Instagram, X, and YouTube into the agent's feed.",
       },
       {
         h: "Install",

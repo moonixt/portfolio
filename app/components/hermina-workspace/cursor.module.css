@@ -1,0 +1,28 @@
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform .68s cubic-bezier(.24,.06,.18,1);
+}
+.cursor[data-first="true"] { transition: none; animation: appear .45s ease-out; }
+.cursor span {
+  position: absolute;
+  width: .68em;
+  height: .68em;
+  transform: translate(-50%, -50%);
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 .36em var(--line-strong), 0 0 1.1em .4em var(--line-strong), 0 0 .3em #0009;
+}
+.cursor span[data-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -.5em;
+  border-radius: inherit;
+  border: 1px solid var(--ink);
+  animation: click .4s ease-out forwards;
+}
+@keyframes click { from { transform: scale(.45); } to { transform: scale(1.7); opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }

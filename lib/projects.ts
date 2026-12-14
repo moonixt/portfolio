@@ -8,7 +8,9 @@ export type Media =
   | { kind: "video"; src: string; poster: string; w: number; h: number }
   | { kind: "image"; src: string; w: number; h: number }
   | { kind: "covers"; items: { src: string; alt: string; w: number; h: number }[] }
-  | { kind: "phones"; items: { src: string; poster: string; main?: boolean }[] };
+  | { kind: "phones"; items: { src: string; poster: string; main?: boolean }[] }
+  /** mock animado da área de trabalho, o mesmo da landing da Hermina */
+  | { kind: "workspace" };
 
 export type Project = {
   id: ProjectId;
@@ -38,17 +40,10 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "hermina",
-    article: [{"h": "O problema", "p": "Montar um assistente de IA é fácil. Manter vários, cada um com um jeito próprio de falar, um modelo escolhido e canais separados, vira trabalho de infraestrutura. A Hermina nasceu para tirar esse peso."}, {"h": "A ideia", "p": "A Hermina é uma plataforma de agentes de IA que roda na sua própria infraestrutura, sem depender de nuvem de terceiros além da API do modelo. Cada agente roda em um container Docker próprio, com personalidade, provedor de LLM, configuração e canais independentes. O motor dos agentes é o Hermes Agent, da Nous Research."}, {"h": "Isolamento e canais", "p": "Os containers rodam em modo somente leitura e com limite de recursos, então mexer em um agente não afeta os outros. Os canais incluem o WhatsApp, pela biblioteca Baileys, e o Telegram. O provedor de LLM é configurável: OpenAI, Anthropic, OpenRouter, modelos locais e outros."}, {"h": "52 personas prontas", "p": "Para começar rápido, a plataforma traz 52 modelos de persona em 7 categorias: negócios, tecnologia, finanças, RH, educação, varejo e diversão. Todos existem em português e em inglês."}, {"h": "Muitas formas de usar", "p": "Dá para gerenciar os agentes por uma API REST, uma linha de comando, uma interface de terminal em Textual, uma interface web em Next.js com Electron e um app Android nativo em Kotlin com Compose. Os vídeos do card mostram o app Android. Ainda há fila de tarefas em SQLite, tarefas agendadas por agente e encaminhadores que levam e-mail, Instagram, X e YouTube para o feed do agente."}, {"h": "Instalação", "p": "Um script instala o Docker, o Hermes Agent, a CLI, a interface desktop e o serviço local. Depois, o comando hermina connect gera um QR code ou um código de pareamento para ligar o desktop e o celular, e hermina add cria um agente. O acesso pelo domínio público usa uma senha e um autenticador."}],
+    article: [{"h": "O problema", "p": "Montar um assistente de IA é fácil. Manter vários, cada um com um jeito próprio de falar, um modelo escolhido e canais separados, vira trabalho de infraestrutura. A Hermina nasceu para tirar esse peso."}, {"h": "A ideia", "p": "A Hermina é uma plataforma de agentes de IA que roda na sua própria infraestrutura, sem depender de nuvem de terceiros além da API do modelo. Cada agente roda em um container Docker próprio, com personalidade, provedor de LLM, configuração e canais independentes. O motor dos agentes é o Hermes Agent, da Nous Research."}, {"h": "Isolamento e canais", "p": "Os containers rodam em modo somente leitura e com limite de recursos, então mexer em um agente não afeta os outros. Os canais incluem o WhatsApp, pela biblioteca Baileys, e o Telegram. O provedor de LLM é configurável: OpenAI, Anthropic, OpenRouter, modelos locais e outros."}, {"h": "52 personas prontas", "p": "Para começar rápido, a plataforma traz 52 modelos de persona em 7 categorias: negócios, tecnologia, finanças, RH, educação, varejo e diversão. Todos existem em português e em inglês."}, {"h": "Muitas formas de usar", "p": "Dá para gerenciar os agentes por uma API REST, uma linha de comando, uma interface de terminal em Textual, uma interface web em Next.js com Electron e um app Android nativo em Kotlin com Compose. A demo do card é a mesma da landing: a área de trabalho com a equipe de bots. Ainda há fila de tarefas em SQLite, tarefas agendadas por agente e encaminhadores que levam e-mail, Instagram, X e YouTube para o feed do agente."}, {"h": "Instalação", "p": "Um script instala o Docker, o Hermes Agent, a CLI, a interface desktop e o serviço local. Depois, o comando hermina connect gera um QR code ou um código de pareamento para ligar o desktop e o celular, e hermina add cria um agente. O acesso pelo domínio público usa uma senha e um autenticador."}],
     tags: ["Docker", "LLM", "WhatsApp", "Agentes de IA"],
     accent: "#a78bfa",
-    media: {
-      kind: "phones",
-      items: [
-        { src: "/media/hermina-menu.mp4", poster: "/media/hermina-menu.jpg" },
-        { src: "/media/hermina-chat.mp4", poster: "/media/hermina-chat.jpg", main: true },
-        { src: "/media/hermina-dash.mp4", poster: "/media/hermina-dash.jpg" },
-      ],
-    },
+    media: { kind: "workspace" },
     name: "Hermina",
     kicker: "AGENTES",
     summary: "Vários agentes de IA no seu servidor, cada um num container Docker com personalidade, LLM e canais próprios.",

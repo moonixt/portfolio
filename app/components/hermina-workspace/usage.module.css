@@ -1,0 +1,36 @@
+.usage {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding-inline: .9em;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .78em;
+  font-variant-numeric: tabular-nums;
+}
+.usage button, .usage > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  white-space: nowrap;
+}
+.usage button {
+  padding: .2em .45em;
+  border: 0;
+  border-radius: .45em;
+  background: transparent;
+  cursor: pointer;
+}
+.usage button:hover { color: var(--ink); background: var(--raised-2); }
+.usage button:focus-visible { outline-offset: -1px; }
+.usage > span { width: 5.6em; color: var(--ink); }
+.usage img { width: 1.2em; height: auto; filter: brightness(0); }
+.usage small { opacity: .7; }
+.usage button svg, .usage > svg:last-child { width: 1.05em; height: 1.05em; }
+.usage > svg:last-child { margin-left: .75em; }
+@container (max-width: 610px) {
+  .usage { font-size: clamp(9px, 3cqw, 12px); padding-inline: .45em; }
+  .usage > span { flex: 1; max-width: 5.6em; gap: .25em; }
+}

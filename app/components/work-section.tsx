@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { HerminaWorkspace } from "./hermina-workspace";
 import type React from "react";
 import Image from "next/image";
 import { LoopVideo } from "@/app/components/loop-video";
@@ -462,6 +463,9 @@ function MediaView({ m, name, wide, detail, locale }: { m: Media; name: string; 
         ))}
       </div>
     );
+  }
+  if (m.kind === "workspace") {
+    return <HerminaWorkspace locale={locale} fit={!detail} />;
   }
   if (m.kind === "phones") {
     return (
